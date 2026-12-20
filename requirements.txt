@@ -1,0 +1,18 @@
+# Connexion Databricks
+databricks-sdk>=0.20
+databricks-sql-connector>=3.0
+
+# Manipulation et analyse de données
+pandas>=2.0
+numpy>=1.24
+pyarrow>=14.0
+
+# Visualisation
+matplotlib>=3.7
+plotly>=5.18
+
+# Configuration (variables d'environnement via fichier .env, non versionné)
+python-dotenv>=1.0
+
+# Notebooks (usage local)
+jupyterlab>=4.0
