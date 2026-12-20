@@ -1,0 +1,676 @@
+{
+  "datasets": [
+    {
+      "name": "sales_metrics",
+      "displayName": "Ventes (v_sales_analytics)",
+      "config": {
+        "version": "1.1",
+        "source": "www_company_dev_db.dev.v_sales_analytics",
+        "dimensions": [
+          {
+            "name": "sale_date",
+            "expr": "sale_date"
+          },
+          {
+            "name": "category",
+            "expr": "category"
+          },
+          {
+            "name": "brand",
+            "expr": "brand"
+          },
+          {
+            "name": "channel",
+            "expr": "channel"
+          },
+          {
+            "name": "city",
+            "expr": "city"
+          },
+          {
+            "name": "country_name",
+            "expr": "country_name"
+          },
+          {
+            "name": "market",
+            "expr": "market"
+          },
+          {
+            "name": "product_name",
+            "expr": "product_name"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Revenue",
+            "expr": "SUM(net_amount)",
+            "format": {
+              "type": "currency",
+              "currencyCode": "EUR",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "name": "Units",
+            "expr": "SUM(quantity)"
+          },
+          {
+            "name": "Orders",
+            "expr": "COUNT(DISTINCT sale_id)"
+          },
+          {
+            "name": "AvgOrderValue",
+            "expr": "MEASURE(`Revenue`) / MEASURE(`Orders`)",
+            "format": {
+              "type": "currency",
+              "currencyCode": "EUR",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "stock_metrics",
+      "displayName": "Stock (v_stock_analytics)",
+      "config": {
+        "version": "1.1",
+        "source": "www_company_dev_db.dev.v_stock_analytics",
+        "dimensions": [
+          {
+            "name": "warehouse_id",
+            "expr": "warehouse_id"
+          },
+          {
+            "name": "stock_status",
+            "expr": "stock_status"
+          },
+          {
+            "name": "category",
+            "expr": "category"
+          },
+          {
+            "name": "product_name",
+            "expr": "product_name"
+          }
+        ],
+        "measures": [
+          {
+            "name": "OnHand",
+            "expr": "SUM(quantity_on_hand)"
+          },
+          {
+            "name": "Reserved",
+            "expr": "SUM(quantity_reserved)"
+          },
+          {
+            "name": "Inbound",
+            "expr": "SUM(quantity_inbound)"
+          },
+          {
+            "name": "Lines",
+            "expr": "COUNT(*)"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "sales_stock",
+      "displayName": "Sales & Stock",
+      "layout": [
+        {
+          "widget": {
+            "name": "page_title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Sales & Stock — WWW Company\n",
+                "\n",
+                "Chiffre d'affaires (ventes nettoyées, v_sales_analytics) et niveaux de stock au dernier snapshot (v_stock_analytics).\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_ca",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "ca_total",
+                      "expression": "MEASURE(`Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "CA total (EUR)",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "ca_total",
+                  "displayName": "CA total (EUR)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "EUR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_unites",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "unites",
+                      "expression": "MEASURE(`Units`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Unités vendues",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "unites",
+                  "displayName": "Unités vendues",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_panier",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "panier",
+                      "expression": "MEASURE(`AvgOrderValue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Panier moyen (EUR)",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "panier",
+                  "displayName": "Panier moyen (EUR)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "EUR",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "line_ca_mensuel",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "mois",
+                      "expression": "DATE_TRUNC('MONTH', `sale_date`)"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "MEASURE(`Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "CA mensuel (EUR)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "mois",
+                  "displayName": "Mois",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "revenue",
+                  "displayName": "CA (EUR)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 8,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_statut_stock",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "stock_metrics",
+                  "fields": [
+                    {
+                      "name": "statut",
+                      "expression": "`stock_status`"
+                    },
+                    {
+                      "name": "lignes",
+                      "expression": "MEASURE(`Lines`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Statuts de stock (lignes produit x entrepôt)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "statut",
+                  "displayName": "Statut",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "lignes"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "lignes",
+                  "displayName": "Nb lignes",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 5,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_ca_categorie",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "categorie",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "MEASURE(`Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "CA par catégorie (EUR)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "categorie",
+                  "displayName": "Catégorie",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "revenue"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "revenue",
+                  "displayName": "CA (EUR)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_ca_ville",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "ville",
+                      "expression": "`city`"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "MEASURE(`Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "CA par ville (EUR)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "ville",
+                  "displayName": "Ville",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "revenue"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "revenue",
+                  "displayName": "CA (EUR)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 12,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_stock_entrepot",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "stock_metrics",
+                  "fields": [
+                    {
+                      "name": "entrepot",
+                      "expression": "`warehouse_id`"
+                    },
+                    {
+                      "name": "dispo",
+                      "expression": "MEASURE(`OnHand`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Stock disponible par entrepôt (dernier snapshot)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "entrepot",
+                  "displayName": "Entrepôt",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "dispo",
+                  "displayName": "Quantité disponible",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_unites_canal",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "canal",
+                      "expression": "`channel`"
+                    },
+                    {
+                      "name": "unites",
+                      "expression": "MEASURE(`Units`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Unités vendues par canal",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "canal",
+                  "displayName": "Canal",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "unites"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "unites",
+                  "displayName": "Unités",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 19,
+            "width": 6,
+            "height": 7
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ]
+}
