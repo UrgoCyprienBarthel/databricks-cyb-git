@@ -41,7 +41,13 @@ project_name/
 | `02_transformation/silver/` | Silver | Clean, type, validate, deduplicate and enrich data. |
 | `02_transformation/gold/` | Gold | Apply business logic, create facts, dimensions, aggregates and semantic models. |
 
-Place transformation code in its output layer. Dashboards, apps and agents should primarily consume Gold datasets and governed metrics, without duplicating business logic. Keep the source of truth for exposition assets in the repo: Unity Catalog metric view DDL as `.sql` files in `03_exposition/metric_views/`, and every dashboard definition (`.lvdash.json`) in `03_exposition/dashboards/`.
+Place transformation code in its output layer. Dashboards, apps and agents should primarily consume Gold datasets and governed metrics, without duplicating business logic.
+
+When you build a dashboard or any other exposition asset:
+
+- Define its KPIs as Unity Catalog metric views first, in the gold schema of the target environment (e.g. `dev.sales_gold.metric_sales`), and point the dashboard's datasets at them via `asset_name` — never embed local metric-view YAML or SQL inside the dashboard file.
+- Keep the source of truth in the repo: each metric view's DDL (`CREATE VIEW ... WITH METRICS LANGUAGE YAML`) as a `.sql` file in `03_exposition/metric_views/` named after the view, and every dashboard definition (`.lvdash.json`) in `03_exposition/dashboards/`. Commit the DDL with the dev catalog prefix and a comment noting to replace the prefix when deploying to qa/prod.
+- Grant `SELECT` on the metric views (plus `USE CATALOG`/`USE SCHEMA`) so other people and assets can consume them.
 
 ## 3. Unity Catalog and naming
 
