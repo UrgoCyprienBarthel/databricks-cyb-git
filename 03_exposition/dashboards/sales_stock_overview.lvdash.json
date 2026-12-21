@@ -2,123 +2,13 @@
   "datasets": [
     {
       "name": "sales_metrics",
-      "displayName": "Ventes (gold, v_sales)",
-      "config": {
-        "version": "1.1",
-        "source": "dev.sales_gold.v_sales",
-        "dimensions": [
-          {
-            "name": "sale_date",
-            "expr": "sale_date"
-          },
-          {
-            "name": "category",
-            "expr": "category"
-          },
-          {
-            "name": "brand",
-            "expr": "brand"
-          },
-          {
-            "name": "channel",
-            "expr": "channel"
-          },
-          {
-            "name": "city",
-            "expr": "city"
-          },
-          {
-            "name": "country_name",
-            "expr": "country_name"
-          },
-          {
-            "name": "market",
-            "expr": "market"
-          },
-          {
-            "name": "product_name",
-            "expr": "product_name"
-          }
-        ],
-        "measures": [
-          {
-            "name": "Revenue",
-            "expr": "SUM(net_amount)",
-            "format": {
-              "type": "currency",
-              "currencyCode": "EUR",
-              "decimalPlaces": {
-                "type": "exact",
-                "places": 2.0
-              }
-            }
-          },
-          {
-            "name": "Units",
-            "expr": "SUM(quantity)"
-          },
-          {
-            "name": "Orders",
-            "expr": "COUNT(DISTINCT sale_id)"
-          },
-          {
-            "name": "AvgOrderValue",
-            "expr": "MEASURE(`Revenue`) / MEASURE(`Orders`)",
-            "format": {
-              "type": "currency",
-              "currencyCode": "EUR",
-              "decimalPlaces": {
-                "type": "exact",
-                "places": 0.0
-              }
-            }
-          }
-        ]
-      }
+      "displayName": "Sales (gold, mv_sales)",
+      "asset_name": "dev.sales_gold.mv_sales"
     },
     {
       "name": "stock_metrics",
-      "displayName": "Stock (gold, v_stock)",
-      "config": {
-        "version": "1.1",
-        "source": "dev.sales_gold.v_stock",
-        "dimensions": [
-          {
-            "name": "warehouse_id",
-            "expr": "warehouse_id"
-          },
-          {
-            "name": "stock_status",
-            "expr": "stock_status"
-          },
-          {
-            "name": "category",
-            "expr": "category"
-          },
-          {
-            "name": "product_name",
-            "expr": "product_name"
-          }
-        ],
-        "measures": [
-          {
-            "name": "OnHand",
-            "expr": "SUM(quantity_on_hand)"
-          },
-          {
-            "name": "Reserved",
-            "expr": "SUM(quantity_reserved)"
-          },
-          {
-            "name": "Inbound",
-            "expr": "SUM(quantity_inbound)"
-          },
-          {
-            "name": "Lines",
-            "expr": "COUNT(*)"
-          }
-        ]
-      }
+      "displayName": "Stock (gold, mv_stock)",
+      "asset_name": "dev.sales_gold.mv_stock"
     }
   ],
   "pages": [
@@ -133,7 +23,7 @@
               "lines": [
                 "## Sales & Stock — WWW Company\n",
                 "\n",
-                "Chiffre d'affaires (couche gold, v_sales) et niveaux de stock au dernier snapshot (v_stock).\n"
+                "Revenue (gold layer, mv_sales) and stock levels at the latest snapshot (mv_stock).\n"
               ]
             }
           },
@@ -166,13 +56,13 @@
               "version": 2,
               "widgetType": "counter",
               "frame": {
-                "title": "CA total (EUR)",
+                "title": "Total revenue (EUR)",
                 "showTitle": true
               },
               "encodings": {
                 "value": {
                   "fieldName": "ca_total",
-                  "displayName": "CA total (EUR)",
+                  "displayName": "Total revenue (EUR)",
                   "format": {
                     "type": "number-currency",
                     "currencyCode": "EUR",
@@ -218,13 +108,13 @@
               "version": 2,
               "widgetType": "counter",
               "frame": {
-                "title": "Unités vendues",
+                "title": "Units sold",
                 "showTitle": true
               },
               "encodings": {
                 "value": {
                   "fieldName": "unites",
-                  "displayName": "Unités vendues",
+                  "displayName": "Units sold",
                   "format": {
                     "type": "number-plain",
                     "abbreviation": "compact",
@@ -269,13 +159,13 @@
               "version": 2,
               "widgetType": "counter",
               "frame": {
-                "title": "Panier moyen (EUR)",
+                "title": "Average order value (EUR)",
                 "showTitle": true
               },
               "encodings": {
                 "value": {
                   "fieldName": "panier",
-                  "displayName": "Panier moyen (EUR)",
+                  "displayName": "Average order value (EUR)",
                   "format": {
                     "type": "number-currency",
                     "currencyCode": "EUR",
@@ -325,20 +215,20 @@
               "version": 3,
               "widgetType": "line",
               "frame": {
-                "title": "CA mensuel (EUR)",
+                "title": "Monthly revenue (EUR)",
                 "showTitle": true
               },
               "encodings": {
                 "x": {
                   "fieldName": "mois",
-                  "displayName": "Mois",
+                  "displayName": "Month",
                   "scale": {
                     "type": "temporal"
                   }
                 },
                 "y": {
                   "fieldName": "revenue",
-                  "displayName": "CA (EUR)",
+                  "displayName": "Revenue (EUR)",
                   "scale": {
                     "type": "quantitative"
                   }
@@ -382,13 +272,13 @@
               "version": 3,
               "widgetType": "bar",
               "frame": {
-                "title": "Statuts de stock (lignes produit x entrepôt)",
+                "title": "Stock statuses (product x warehouse lines)",
                 "showTitle": true
               },
               "encodings": {
                 "x": {
                   "fieldName": "statut",
-                  "displayName": "Statut",
+                  "displayName": "Status",
                   "scale": {
                     "type": "categorical",
                     "sort": {
@@ -401,7 +291,7 @@
                 },
                 "y": {
                   "fieldName": "lignes",
-                  "displayName": "Nb lignes",
+                  "displayName": "Line count",
                   "scale": {
                     "type": "quantitative"
                   }
@@ -445,13 +335,13 @@
               "version": 3,
               "widgetType": "bar",
               "frame": {
-                "title": "CA par catégorie (EUR)",
+                "title": "Revenue by category (EUR)",
                 "showTitle": true
               },
               "encodings": {
                 "x": {
                   "fieldName": "categorie",
-                  "displayName": "Catégorie",
+                  "displayName": "Category",
                   "scale": {
                     "type": "categorical",
                     "sort": {
@@ -464,7 +354,7 @@
                 },
                 "y": {
                   "fieldName": "revenue",
-                  "displayName": "CA (EUR)",
+                  "displayName": "Revenue (EUR)",
                   "scale": {
                     "type": "quantitative"
                   }
@@ -508,13 +398,13 @@
               "version": 3,
               "widgetType": "bar",
               "frame": {
-                "title": "CA par ville (EUR)",
+                "title": "Revenue by city (EUR)",
                 "showTitle": true
               },
               "encodings": {
                 "x": {
                   "fieldName": "ville",
-                  "displayName": "Ville",
+                  "displayName": "City",
                   "scale": {
                     "type": "categorical",
                     "sort": {
@@ -527,7 +417,7 @@
                 },
                 "y": {
                   "fieldName": "revenue",
-                  "displayName": "CA (EUR)",
+                  "displayName": "Revenue (EUR)",
                   "scale": {
                     "type": "quantitative"
                   }
@@ -571,13 +461,13 @@
               "version": 3,
               "widgetType": "bar",
               "frame": {
-                "title": "Stock disponible par entrepôt (dernier snapshot)",
+                "title": "Stock on hand by warehouse (latest snapshot)",
                 "showTitle": true
               },
               "encodings": {
                 "x": {
                   "fieldName": "entrepot",
-                  "displayName": "Entrepôt",
+                  "displayName": "Warehouse",
                   "scale": {
                     "type": "categorical",
                     "sort": {
@@ -587,7 +477,7 @@
                 },
                 "y": {
                   "fieldName": "dispo",
-                  "displayName": "Quantité disponible",
+                  "displayName": "On-hand quantity",
                   "scale": {
                     "type": "quantitative"
                   }
@@ -631,13 +521,13 @@
               "version": 3,
               "widgetType": "bar",
               "frame": {
-                "title": "Unités vendues par canal",
+                "title": "Units sold by channel",
                 "showTitle": true
               },
               "encodings": {
                 "x": {
                   "fieldName": "canal",
-                  "displayName": "Canal",
+                  "displayName": "Channel",
                   "scale": {
                     "type": "categorical",
                     "sort": {
@@ -650,7 +540,7 @@
                 },
                 "y": {
                   "fieldName": "unites",
-                  "displayName": "Unités",
+                  "displayName": "Units",
                   "scale": {
                     "type": "quantitative"
                   }
