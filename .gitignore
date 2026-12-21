@@ -1,0 +1,17 @@
+# OS
+.DS_Store
+
+# Environnements locaux et secrets — jamais versionnés
+.env
+*.env
+
+# Données — jamais versionnées
+*.csv
+*.parquet
+*.json.gz
+
+# Databricks : instantanés locaux de dashboards
+*.lvdash.json.snapshot*
+
+# Databricks : fichiers de jobs non supportés par les git folders
+*.dbjob.json

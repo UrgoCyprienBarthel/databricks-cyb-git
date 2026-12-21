@@ -1,54 +1,35 @@
-# Databricks – Analyse des ventes (Sales)
+# WWW Company — Projet sales (Databricks)
 
-Dépôt d'analyse des ventes, utilisé **depuis l'UI Databricks** (Repos / Git folders). VS Code sert uniquement à éditer la documentation et la configuration : aucune connexion à Databricks n'est nécessaire en local.
+Pipeline de données ventes &amp; stock, organisé selon les standards de [.assistant/assistant_instructions.md](.assistant/assistant_instructions.md) : structure de dossiers par étape, naming Unity Catalog `<environnement>.<domaine>_<couche>.<objet>`, SQL pour le métier, idempotence, tests dédiés.
 
-> **Statut** : dépôt en cours d'initialisation. Les sections sont à adapter au fur et à mesure.
+## Flux de données (catalogue `dev`)
 
-## Objectifs
+| Étape | Notebook / asset | Sorties Unity Catalog |
+| --- | --- | --- |
+| Ingestion (bronze) | `01_ingestion/sales/generate_test_data` | `dev.sales_bronze.{product,geography,sales,stock}` |
+| Nettoyage (silver) | `02_transformation/sales/silver/clean_sales_stock` | `dev.sales_silver.{product,geography,sales,stock}` |
+| Modèle métier (gold) | `02_transformation/sales/gold/build_gold_sales_stock` | `dev.sales_gold.{dim_product,dim_geography,fact_sales,fact_stock,agg_*,v_sales,v_stock}` |
+| Exposition | `03_exposition/sales/dashboards/sales_stock_overview.lvdash.json` | Dashboard AI/BI sur les vues gold |
+| Orchestration | `04_orchestration/sales/batch_pipelines/job_sales_etl.dbjob.json` | Job Lakeflow : ingest → clean_silver → build_gold, toutes les 3 h |
+| Tests | `05_tests/sales/test_sales_stock` | 15 assertions (volumétrie, unicité, intégrité, cohérence CA silver = gold) |
 
-- Analyser les ventes (volumes, chiffre d'affaires, évolution dans le temps).
-- Segmenter par dimensions utiles (produit, canal, zone géographique, client…) – *à préciser*.
-- Produire des analyses et tableaux de bord reproductibles.
+Volumétries de référence : bronze 6 005 ventes (dont 5 lignes sales : doublon, orphelines, date future), 3 600 snapshots stock, 20 produits, 10 localisations ; silver 6 001 ventes ; CA total 8 567 762,08 EUR.
 
-## Structure du repo
+## Environnements
 
-```
-.
-├── .assistant/
-│   └── instructions.md    # Instructions pour Genie Code
-├── notebooks/
-│   ├── 00_setup/          # Paramètres, config, création de schémas/tables
-│   ├── 01_ingestion/      # Sources brutes (bronze)
-│   ├── 02_transformation/ # Nettoyage, typage, jointures (silver)
-│   ├── 03_analysis/       # Agrégations et KPI (gold)
-│   ├── 04_visualization/  # Graphiques, tableaux de bord
-│   └── 99_exploration/    # Brouillons, jamais en production
-├── src/                   # Code Python réutilisable
-├── sql/                   # Requêtes SQL réutilisables
-├── tests/
-└── docs/                  # Dictionnaire de données, définitions des KPI
-```
+Catalogs `dev`, `qa`, `prod`, chacun avec les schémas `sales_bronze` / `sales_silver` / `sales_gold`. Seul `dev` est utilisé aujourd'hui ; `qa` et `prod` sont prêts pour un futur déploiement. Le pipeline se cible via le widget `catalog` (défaut `dev`), défini dans `utils/params` (notebook partagé via `%run`, fonction `init_env()`).
 
-Les dossiers sont créés au fil de l'eau depuis Databricks. Les règles détaillées suivies par Genie Code sont dans [.assistant/instructions.md](.assistant/instructions.md).
+## Règles métier principales (silver)
 
-## Utilisation avec Genie Code
+- Dédoublonnage des ventes par `sale_id` (première occurrence par `sale_ts`).
+- Jointures inner avec les dimensions : les ventes orphelines sont exclues.
+- Pas de date de vente future.
+- Statuts stock : `OK`, `LOW` (&lt; 50), `OUT` (= 0), `OVER` (&gt; 400).
+- Grain stock silver : produit × entrepôt × jour (historique complet) ; `fact_stock` garde le dernier snapshot par produit × entrepôt.
 
-Le fichier [.assistant/instructions.md](.assistant/instructions.md) décrit comment organiser les notebooks (un dossier et un notebook par étape, couches bronze/silver/gold, paramètres via widgets, etc.). Il doit être pris en compte par Genie Code ; voir la documentation Databricks pour l'emplacement exact attendu selon votre workspace (instructions utilisateur ou workspace).
+## Divers
 
-## Dépendances
-
-Les notebooks s'exécutent sur le runtime Databricks, qui fournit déjà pandas, numpy, matplotlib, plotly, etc. Le fichier [requirements.txt](requirements.txt) liste uniquement ce qui serait nécessaire en cas d'exécution hors Databricks.
-
-## Bonnes pratiques
-
-- Ne jamais versionner de données (extractions, exports) ni de secrets ; utiliser les Databricks secrets.
-- Nettoyer les sorties de notebooks contenant des données non publiques avant commit.
-- Anonymiser / agréger les données clients avant tout partage.
-- Faire relire les requêtes et analyses avant diffusion ou décision.
-
-## À compléter
-
-- Tables / schémas sources (catalogue, schéma, dictionnaire de données)
-- Définition des indicateurs (CA, marge, périmètre, devise…)
-- Contacts / responsables du dépôt
-- Processus de déploiement (jobs, CI)
+- `06_docs/architecture.md` : documentation d'architecture détaillée.
+- `90_exploration/explore_sales_stock` : notebook de profilage (lecture seule).
+- Tables Delta `MANAGED`, écritures idempotentes (overwrite + `CREATE OR REPLACE VIEW`).
+- `requirements.txt` : uniquement pour une exécution hors Databricks.

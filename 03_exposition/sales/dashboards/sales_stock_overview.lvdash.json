@@ -2,10 +2,10 @@
   "datasets": [
     {
       "name": "sales_metrics",
-      "displayName": "Ventes (v_sales_analytics)",
+      "displayName": "Ventes (gold, v_sales)",
       "config": {
         "version": "1.1",
-        "source": "www_company_dev_db.dev.v_sales_analytics",
+        "source": "dev.sales_gold.v_sales",
         "dimensions": [
           {
             "name": "sale_date",
@@ -78,10 +78,10 @@
     },
     {
       "name": "stock_metrics",
-      "displayName": "Stock (v_stock_analytics)",
+      "displayName": "Stock (gold, v_stock)",
       "config": {
         "version": "1.1",
-        "source": "www_company_dev_db.dev.v_stock_analytics",
+        "source": "dev.sales_gold.v_stock",
         "dimensions": [
           {
             "name": "warehouse_id",
@@ -133,7 +133,7 @@
               "lines": [
                 "## Sales & Stock — WWW Company\n",
                 "\n",
-                "Chiffre d'affaires (ventes nettoyées, v_sales_analytics) et niveaux de stock au dernier snapshot (v_stock_analytics).\n"
+                "Chiffre d'affaires (couche gold, v_sales) et niveaux de stock au dernier snapshot (v_stock).\n"
               ]
             }
           },

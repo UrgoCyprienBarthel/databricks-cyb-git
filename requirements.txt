@@ -1,5 +1,5 @@
 # Le runtime Databricks fournit déjà la plupart de ces paquets.
-# Ce fichier ne sert que pour une exécution hors Databricks (tests locaux de src/).
+# Ce fichier ne sert que pour une exécution hors Databricks (outillage local).
 pandas>=2.0
 numpy>=1.24
 pyarrow>=14.0
