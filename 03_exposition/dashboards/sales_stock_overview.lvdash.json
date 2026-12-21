@@ -2,13 +2,13 @@
   "datasets": [
     {
       "name": "sales_metrics",
-      "displayName": "Sales (gold, mv_sales)",
-      "asset_name": "dev.sales_gold.mv_sales"
+      "displayName": "Sales (gold, metric_sales)",
+      "asset_name": "dev.sales_gold.metric_sales"
     },
     {
       "name": "stock_metrics",
-      "displayName": "Stock (gold, mv_stock)",
-      "asset_name": "dev.sales_gold.mv_stock"
+      "displayName": "Stock (gold, metric_stock)",
+      "asset_name": "dev.sales_gold.metric_stock"
     }
   ],
   "pages": [
@@ -23,7 +23,7 @@
               "lines": [
                 "## Sales & Stock — WWW Company\n",
                 "\n",
-                "Revenue (gold layer, mv_sales) and stock levels at the latest snapshot (mv_stock).\n"
+                "Revenue (gold layer, metric_sales) and stock levels at the latest snapshot (metric_stock).\n"
               ]
             }
           },
@@ -377,46 +377,55 @@
             "name": "bar_ca_ville",
             "queries": [
               {
-                "name": "main",
+                "name": "main_query",
                 "query": {
                   "datasetName": "sales_metrics",
                   "fields": [
                     {
-                      "name": "ville",
+                      "name": "city",
                       "expression": "`city`"
                     },
                     {
-                      "name": "revenue",
+                      "name": "measure(Revenue)",
                       "expression": "MEASURE(`Revenue`)"
                     }
                   ],
-                  "disaggregated": false
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`Revenue`)"
+                    }
+                  ]
                 }
               }
             ],
             "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue by city (EUR)",
+                  "fields": []
+                }
+              },
               "version": 3,
               "widgetType": "bar",
-              "frame": {
-                "title": "Revenue by city (EUR)",
-                "showTitle": true
-              },
               "encodings": {
                 "x": {
-                  "fieldName": "ville",
+                  "fieldName": "city",
                   "displayName": "City",
                   "scale": {
                     "type": "categorical",
                     "sort": {
                       "by": "measure-reversed",
                       "measure": {
-                        "fieldName": "revenue"
+                        "fieldName": "measure(Revenue)"
                       }
                     }
                   }
                 },
                 "y": {
-                  "fieldName": "revenue",
+                  "fieldName": "measure(Revenue)",
                   "displayName": "Revenue (EUR)",
                   "scale": {
                     "type": "quantitative"
@@ -424,7 +433,7 @@
                 }
               },
               "data": {
-                "queryName": "main"
+                "queryName": "main_query"
               }
             }
           },

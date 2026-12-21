@@ -16,9 +16,9 @@ project_name/
 ├── 02_transformation/
 │   ├── silver/
 │   └── gold/
-│       └── semantic_models/
 ├── 03_exposition/
 │   ├── dashboards/
+│   ├── metric_views/
 │   ├── apps/
 │   └── agents/
 ├── 04_orchestration/
@@ -41,7 +41,7 @@ project_name/
 | `02_transformation/silver/` | Silver | Clean, type, validate, deduplicate and enrich data. |
 | `02_transformation/gold/` | Gold | Apply business logic, create facts, dimensions, aggregates and semantic models. |
 
-Place transformation code in its output layer. Dashboards, apps and agents should primarily consume Gold datasets and governed metrics, without duplicating business logic.
+Place transformation code in its output layer. Dashboards, apps and agents should primarily consume Gold datasets and governed metrics, without duplicating business logic. Keep the source of truth for exposition assets in the repo: Unity Catalog metric view DDL as `.sql` files in `03_exposition/metric_views/`, and every dashboard definition (`.lvdash.json`) in `03_exposition/dashboards/`.
 
 ## 3. Unity Catalog and naming
 
