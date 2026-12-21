@@ -1,52 +1,52 @@
-# Architecture — Domaine sales (WWW Company)
+# Architecture — Sales domain (WWW Company)
 
-## Vue d'ensemble
+## Overview
 
-Pipeline batch médallion (bronze → silver → gold) sur données synthétiques de ventes et de stock, orchestré par un Lakeflow Job, exposé via un dashboard AI/BI consommant la couche gold.
+Batch medallion pipeline (bronze → silver → gold) on synthetic sales and stock data, orchestrated by a Lakeflow Job, exposed through an AI/BI dashboard consuming the gold layer.
 
-## Unity Catalog — nommage `<environnement>.<domaine>_<couche>.<objet>`
+## Unity Catalog — naming `<environment>.<domain>_<layer>.<object>`
 
-| Catalogue | Rôle |
+| Catalog | Role |
 | --- | --- |
-| `dev` | Environnement de développement (courant) |
-| `qa`, `prod` | Cibles de déploiement futures, créées mais non utilisées |
+| `dev` | Development environment (current) |
+| `qa`, `prod` | Future deployment targets, created but unused |
 
-| Schéma | Couche | Contenu |
+| Schema | Layer | Content |
 | --- | --- | --- |
-| `dev.sales_bronze` | Bronze | Données source brutes, granularité d'origine : `product`, `geography`, `sales`, `stock` |
-| `dev.sales_silver` | Silver | Données nettoyées, typées, validées, dédoublonnées : `product`, `geography`, `sales`, `stock` |
-| `dev.sales_gold` | Gold | Modèle en étoile et agrégats : `fact_sales`, `fact_stock`, `dim_product`, `dim_geography`, `agg_sales_monthly`, `agg_sales_category`, `agg_sales_city`, `agg_stock_warehouse`, `agg_stock_status`, vues BI `v_sales`, `v_stock` |
+| `dev.sales_bronze` | Bronze | Raw source data, original granularity: `product`, `geography`, `sales`, `stock` |
+| `dev.sales_silver` | Silver | Cleaned, typed, validated, deduplicated data: `product`, `geography`, `sales`, `stock` |
+| `dev.sales_gold` | Gold | Star schema and aggregates: `fact_sales`, `fact_stock`, `dim_product`, `dim_geography`, `agg_sales_monthly`, `agg_sales_category`, `agg_sales_city`, `agg_stock_warehouse`, `agg_stock_status`, BI views `v_sales`, `v_stock` |
 
-## Flux de données
+## Data flow
 
 ```text
-01_ingestion/sales/generate_test_data     02_transformation/sales/silver/clean_sales_stock     02_transformation/sales/gold/build_gold_sales_stock
-(bronze : source synthétique)     -->     (silver : dédoublonnage, intégrité     -->     (gold : faits, dimensions,
-                                                   référentielle, grain préservé)               agrégats, vues BI)
+01_ingestion/generate_test_data     02_transformation/silver/clean_sales_stock     02_transformation/gold/build_gold_sales_stock
+(bronze: synthetic source)   -->   (silver: dedup, referential        -->   (gold: facts, dimensions,
+                                          integrity, preserved grain)             aggregates, BI views)
 ```
 
-- Bronze : ~6 005 ventes (dont 5 lignes volontairement sales pour l'exercice), 3 600 snapshots de stock (20 produits × 3 entrepôts × 60 jours), 20 produits, 10 localisations.
-- Silver : ~6 001 ventes propres (grain : vente), stock historique complet (grain : produit × entrepôt × jour).
-- Gold : `fact_sales` (grain : vente), `fact_stock` (dernier snapshot par produit × entrepôt), dimensions SCD2-ready, 5 agrégats, 2 vues d'exposition.
+- Bronze: ~6,005 sales (incl. 5 deliberately dirty rows for the exercise), 3,600 stock snapshots (20 products × 3 warehouses × 60 days), 20 products, 10 locations.
+- Silver: ~6,001 clean sales (grain: one sale), full stock history (grain: product × warehouse × day).
+- Gold: `fact_sales` (grain: one sale), `fact_stock` (latest snapshot per product × warehouse), SCD2-ready dimensions, 5 aggregates, 2 exposure views.
 
-## Règles métier (nettoyage silver)
+## Business rules (silver cleaning)
 
-- Un doublon de `sale_id` : on garde la première occurrence (par `sale_ts`).
-- Ventes avec FK produit ou géographie inconnue : exclues (jointures internes).
-- Ventes datées dans le futur : exclues.
-- Stock : `stock_status` ∈ {OK, LOW (< 50), OUT (= 0), OVER (> 400)} ; grain unique produit × entrepôt × jour.
+- Duplicate `sale_id`: keep the first occurrence (by `sale_ts`).
+- Sales with an unknown product or geography FK: excluded (inner joins).
+- Future-dated sales: excluded.
+- Stock: `stock_status` ∈ {OK, LOW (< 50), OUT (= 0), OVER (> 400)}; unique grain product × warehouse × day.
 
 ## Exposition
 
-- Dashboard `03_exposition/sales/dashboards/sales_stock_overview.lvdash.json` : consomme `dev.sales_gold.v_sales` / `v_stock` (aucune logique métier dupliquée).
-- Exploration : `90_exploration/explore_sales_stock` en lecture seule.
+- Dashboard `03_exposition/dashboards/sales_stock_overview.lvdash.json`: consumes `dev.sales_gold.v_sales` / `v_stock` (no duplicated business logic).
+- Exploration: `90_exploration/explore_sales_stock`, read-only.
 
 ## Orchestration
 
-- Job `job_sales_etl` (Lakeflow Jobs) : `ingest` → `clean_silver` → `build_gold`, paramètre `catalog` (défaut `dev`), périodicité 3 h, `max_concurrent_runs` = 1. Chaque run régénère les données de test (voulu : le dashboard reflète le dernier run).
+- Job `job_sales_etl` (Lakeflow Jobs): `ingest` → `clean_silver` → `build_gold`, `catalog` parameter (default `dev`), 3-hour schedule, `max_concurrent_runs` = 1. Each run regenerates the test data (intended: the dashboard reflects the latest run).
 
-## Améliorations proposées (non implémentées)
+## Proposed improvements (not implemented)
 
-- Source réelle : remplacer la génération synthétique par Auto Loader / Lakeflow Connect, déclencheur sur arrivée de fichiers.
-- Incremental : MERGE sur `fact_sales` au lieu d'overwrite ; SCD Type 2 effectif sur `dim_product`.
-- Déploiement : Declarative Automation Bundle multi-cibles (dev/qa/prod) + CI/CD.
+- Real source: replace the synthetic generation with Auto Loader / Lakeflow Connect, triggered on file arrival.
+- Incremental: MERGE on `fact_sales` instead of overwrite; effective SCD Type 2 on `dim_product`.
+- Deployment: multi-target Declarative Automation Bundle (dev/qa/prod) + CI/CD.

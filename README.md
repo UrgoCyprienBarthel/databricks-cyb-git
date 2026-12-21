@@ -1,35 +1,35 @@
-# WWW Company — Projet sales (Databricks)
+# WWW Company — Sales project (Databricks)
 
-Pipeline de données ventes &amp; stock, organisé selon les standards de [.assistant/assistant_instructions.md](.assistant/assistant_instructions.md) : structure de dossiers par étape, naming Unity Catalog `<environnement>.<domaine>_<couche>.<objet>`, SQL pour le métier, idempotence, tests dédiés.
+Sales & stock data pipeline, organized per the standards in [.assistant/assistant_instructions.md](.assistant/assistant_instructions.md): step-based folder structure, Unity Catalog naming `<environment>.<domain>_<layer>.<object>`, idempotent writes, dedicated tests.
 
-## Flux de données (catalogue `dev`)
+## Data flow (catalog `dev`)
 
-| Étape | Notebook / asset | Sorties Unity Catalog |
+| Step | Notebook / asset | Unity Catalog outputs |
 | --- | --- | --- |
-| Ingestion (bronze) | `01_ingestion/sales/generate_test_data` | `dev.sales_bronze.{product,geography,sales,stock}` |
-| Nettoyage (silver) | `02_transformation/sales/silver/clean_sales_stock` | `dev.sales_silver.{product,geography,sales,stock}` |
-| Modèle métier (gold) | `02_transformation/sales/gold/build_gold_sales_stock` | `dev.sales_gold.{dim_product,dim_geography,fact_sales,fact_stock,agg_*,v_sales,v_stock}` |
-| Exposition | `03_exposition/sales/dashboards/sales_stock_overview.lvdash.json` | Dashboard AI/BI sur les vues gold |
-| Orchestration | `04_orchestration/sales/batch_pipelines/job_sales_etl.dbjob.json` | Job Lakeflow : ingest → clean_silver → build_gold, toutes les 3 h |
-| Tests | `05_tests/sales/test_sales_stock` | 15 assertions (volumétrie, unicité, intégrité, cohérence CA silver = gold) |
+| Ingestion (bronze) | `01_ingestion/generate_test_data` | `dev.sales_bronze.{product,geography,sales,stock}` |
+| Cleaning (silver) | `02_transformation/silver/clean_sales_stock` | `dev.sales_silver.{product,geography,sales,stock}` |
+| Business model (gold) | `02_transformation/gold/build_gold_sales_stock` | `dev.sales_gold.{dim_product,dim_geography,fact_sales,fact_stock,agg_*,v_sales,v_stock}` |
+| Exposition | `03_exposition/dashboards/sales_stock_overview.lvdash.json` | AI/BI dashboard on the gold views |
+| Orchestration | `04_orchestration/batch_pipelines/job_sales_etl.dbjob.json` | Lakeflow job: ingest → clean_silver → build_gold, every 3 hours |
+| Tests | `05_tests/test_sales_stock` | 15 assertions (volumes, uniqueness, integrity, silver = gold revenue consistency) |
 
-Volumétries de référence : bronze 6 005 ventes (dont 5 lignes sales : doublon, orphelines, date future), 3 600 snapshots stock, 20 produits, 10 localisations ; silver 6 001 ventes ; CA total 8 567 762,08 EUR.
+Reference volumes: bronze 6,005 sales (incl. 5 dirty rows: duplicate, orphans, future date), 3,600 stock snapshots, 20 products, 10 locations; silver 6,001 sales; total revenue 8,567,762.08 EUR.
 
-## Environnements
+## Environments
 
-Catalogs `dev`, `qa`, `prod`, chacun avec les schémas `sales_bronze` / `sales_silver` / `sales_gold`. Seul `dev` est utilisé aujourd'hui ; `qa` et `prod` sont prêts pour un futur déploiement. Le pipeline se cible via le widget `catalog` (défaut `dev`), défini dans `utils/params` (notebook partagé via `%run`, fonction `init_env()`).
+Catalogs `dev`, `qa`, `prod`, each with schemas `sales_bronze` / `sales_silver` / `sales_gold`. Only `dev` is used today; `qa` and `prod` are ready for future deployment. The pipeline targets the environment through the `catalog` widget (default `dev`), defined in `utils/params` (shared notebook invoked via `%run`, `init_env()` function).
 
-## Règles métier principales (silver)
+## Main business rules (silver)
 
-- Dédoublonnage des ventes par `sale_id` (première occurrence par `sale_ts`).
-- Jointures inner avec les dimensions : les ventes orphelines sont exclues.
-- Pas de date de vente future.
-- Statuts stock : `OK`, `LOW` (&lt; 50), `OUT` (= 0), `OVER` (&gt; 400).
-- Grain stock silver : produit × entrepôt × jour (historique complet) ; `fact_stock` garde le dernier snapshot par produit × entrepôt.
+- Sales deduplicated by `sale_id` (first occurrence by `sale_ts`).
+- Inner joins with dimensions: orphan sales are excluded.
+- No future sale dates.
+- Stock statuses: `OK`, `LOW` (< 50), `OUT` (= 0), `OVER` (> 400).
+- Silver stock grain: product × warehouse × day (full history); `fact_stock` keeps the latest snapshot per product × warehouse.
 
-## Divers
+## Miscellaneous
 
-- `06_docs/architecture.md` : documentation d'architecture détaillée.
-- `90_exploration/explore_sales_stock` : notebook de profilage (lecture seule).
-- Tables Delta `MANAGED`, écritures idempotentes (overwrite + `CREATE OR REPLACE VIEW`).
-- `requirements.txt` : uniquement pour une exécution hors Databricks.
+- `06_docs/architecture.md`: detailed architecture documentation.
+- `90_exploration/explore_sales_stock`: read-only profiling notebook.
+- Delta `MANAGED` tables, idempotent writes (overwrite + `CREATE OR REPLACE VIEW`).
+- `requirements.txt`: only for running outside Databricks.
