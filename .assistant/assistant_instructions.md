@@ -30,7 +30,7 @@ project_name/
 └── 90_exploration/
 ```
 
-- No per-domain folders: the domain is encoded in Unity Catalog schema names (`sales_bronze`, `sales_gold`), not in the folder tree. Add domain subfolders only if the project genuinely covers several domains.
+
 - Use `utils` for reusable helpers (notably the shared `params` notebook, see §6) and `90_exploration` for experiments.
 
 ## 2. Data architecture
@@ -56,10 +56,10 @@ Use `<environment>.<domain>_<layer>.<object_name>` with lowercase English `snake
 Write all project content in English: code comments, notebook titles and markdown cells, table, column and view names, table comments, job, pipeline and dashboard names, documentation, and commit messages.
 
 ```text
-dev.sales_bronze.orders
-dev.sales_silver.orders
-dev.sales_gold.fact_sales
-dev.common_gold.dim_product
+dev.bronze.orders
+dev.silver.orders
+dev.gold.fact_sales
+dev.gold.dim_product
 ```
 
 - Bronze and Silver: use descriptive entity names (`orders`, `customers`).
@@ -89,7 +89,7 @@ Design the project to support future deployment with Databricks Declarative Auto
 
 Select the environment with a single parameter — the target catalog — defaulting to `dev`, with `qa` and `prod` as future deployment targets. Never hardcode a catalog in pipeline code beyond the widget default; derive everything else from naming conventions so there is no environment map to maintain.
 
-- Keep a shared **notebook** `utils/params` (a notebook, not a `.py` file — `%run` targets notebooks). It defines the `catalog` widget with default `dev` and exposes `init_env()` returning the layer locations, e.g. `{"catalog": "dev", "bronze": "dev.sales_bronze", "silver": "dev.sales_silver", "gold": "dev.sales_gold"}`.
+- Keep a shared **notebook** `utils/params` (a notebook, not a `.py` file — `%run` targets notebooks). It defines the `catalog` widget with default `dev` and exposes `init_env()` returning the layer locations, e.g. `{"catalog": "dev", "bronze": "dev.bronze", "silver": "dev.silver", "gold": "dev.gold"}`.
 - Start every pipeline notebook with `%run ../utils/params` (adjust the relative depth), then `ENV = init_env()` and reference tables as `spark.table(f"{ENV['silver']}.orders")` or equivalent.
 - Jobs inject the environment via `base_parameters {"catalog": "<env>"}` on each notebook task; a manual run just changes the widget value in the notebook header. Prefer one job per environment when schedules differ.
 - Pipelines only read shared sources (e.g. a common raw/bronze zone) and write exclusively to their own environment's schemas.
